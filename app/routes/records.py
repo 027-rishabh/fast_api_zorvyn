@@ -28,6 +28,7 @@ from app.services.record_service import (
     filter_user_records,
     get_user_categories,
 )
+from app.utils.validation import validate_date_range, sanitize_category_name
 
 router = APIRouter(prefix="/records", tags=["Financial Records"])
 
@@ -151,6 +152,16 @@ async def filter_records_endpoint(
 
     Returns filtered records list.
     """
+    # Validate date range
+    try:
+        validate_date_range(start_date, end_date)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    
+    # Sanitize category if provided
+    if category:
+        category = sanitize_category_name(category)
+    
     filters = RecordFilter(
         record_type=record_type,
         category=category,
